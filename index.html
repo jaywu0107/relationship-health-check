@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>深度感情體質健檢量表（50題專業版）</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Data Visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        slateDark: '#0f172a',
+                        slateCard: '#1e293b',
+                        tealAccent: '#14b8a6',
+                        coralAccent: '#f43f5e',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 自定義平滑捲動與漸變效果 */
+        .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        .scale-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .scale-btn:active {
+            transform: scale(0.95);
+        }
+        /* 列印樣式優化：讓諮詢師可直接匯出乾淨報告 */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .glass-card {
+                background: #ffffff !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+            .print-text-dark {
+                color: #0f172a !important;
+            }
+            .print-text-muted {
+                color: #475569 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 glass-card border-b border-slate-700/60 no-print">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-teal-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-wide text-slate-100">深度感情體質健檢系統</h1>
+                    <p class="text-[11px] text-teal-400 hidden sm:block">雙軌心理行為與關係能耗量化分析</p>
+                </div>
+            </div>
+
+            <!-- 諮詢師專用測試與工具區 -->
+            <div class="flex items-center space-x-2">
+                <button id="demoFillBtn" onclick="fillDemoData()" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-teal-300 border border-slate-700 transition flex items-center space-x-1" title="快速填入模擬數據並預覽報告">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    <span>模擬數據(測試)</span>
+                </button>
+            </div>
+        </div>
+        <!-- 測驗進度條 (作答階段顯示) -->
+        <div id="progressBarContainer" class="hidden w-full bg-slate-800 h-1.5">
+            <div id="progressBar" class="bg-gradient-to-r from-teal-400 to-emerald-400 h-1.5 transition-all duration-300" style="width: 0%"></div>
+        </div>
+    </header>
+
+    <!-- 自定義提示訊息框 (取代 alert) -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-50 hidden transition-all duration-300">
+        <div id="toastContent" class="px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center space-x-2 border"></div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-10">
+
+        <!-- ==================== 階段一：首頁與基本資料 ==================== -->
+        <section id="introSection" class="space-y-6 animate-fade-in">
+            <div class="glass-card rounded-2xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+                <!-- 裝飾光暈 -->
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="inline-flex items-center px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-medium mb-4">
+                    PRO DIAGNOSTIC EDITION · 50 QUESTIONS
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+                    深度感情體質健檢量表
+                </h2>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+                    四大維度健康度診斷 × 潛意識行為傾向掃描。透過 50 道直覺情境陳述，精準定位你在親密關係中的「情緒能耗破口」、「篩選盲區」與「潛意識人格原型」。
+                </p>
+
+                <!-- 測驗說明卡片 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
+                    <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                        <div class="text-teal-400 font-bold text-sm mb-1">01. 統一 5 點量表</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">全卷採用直覺程度評估，無標準答案，請依過去半年真實狀態作答。</p>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                        <div class="text-teal-400 font-bold text-sm mb-1">02. 雙軌交叉運算</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">同步計算「健康度四大雷達」與「DISC 潛意識行為能量分布」。</p>
+                    </div>
+                    <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4">
+                        <div class="text-rose-400 font-bold text-sm mb-1">03. 即時體檢處方</div>
+                        <p class="text-xs text-slate-400 leading-relaxed">完成後立即生成紅黃綠燈警示報告與可執行的關係破局任務。</p>
+                    </div>
+                </div>
+
+                <!-- 學員資料表單 -->
+                <div class="space-y-4 bg-slate-900/60 p-5 sm:p-6 rounded-xl border border-slate-700/80">
+                    <h3 class="text-sm font-semibold text-slate-200 uppercase tracking-wider mb-2">受測學員基本資料</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">學員姓名 / 暱稱 <span class="text-rose-400">*</span></label>
+                            <input type="text" id="userName" placeholder="請輸入姓名" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400 transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">目前感情狀態</label>
+                            <select id="userStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400 transition">
+                                <option value="單身探索中">單身探索中</option>
+                                <option value="曖昧卡關中">曖昧卡關中</option>
+                                <option value="穩定交往中">穩定交往中</option>
+                                <option value="關係磨合期">關係磨合期</option>
+                                <option value="剛結束一段關係">剛結束一段關係</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">測驗日期</label>
+                            <input type="date" id="testDate" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white text-sm focus:outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-400 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="startAssessment()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold text-base shadow-lg shadow-teal-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2">
+                        <span>開始 50 題深度檢測</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 階段二：50 題分頁作答區 ==================== -->
+        <section id="quizSection" class="hidden space-y-6">
+            <!-- 頂部狀態與量表圖例 -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span id="pageIndicator" class="px-2.5 py-0.5 rounded-md bg-teal-500/20 text-teal-300 text-xs font-bold">第 1 / 5 頁</span>
+                        <span id="answeredCounter" class="text-xs text-slate-400 font-medium">已完成 0 / 50 題</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">請依第一直覺點選最符合你過去半年狀態的程度</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300 bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-700/60">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">1 極不符合</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">2 不太符合</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">3 普通</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">4 頗為符合</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">5 極度符合</span>
+                </div>
+            </div>
+
+            <!-- 題目列表容器 -->
+            <div id="questionsContainer" class="space-y-4"></div>
+
+            <!-- 分頁導航按鈕 -->
+            <div class="flex items-center justify-between pt-4 pb-8">
+                <button id="prevPageBtn" onclick="prevPage()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm border border-slate-700 transition flex items-center space-x-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    <span>上一頁</span>
+                </button>
+                <button id="nextPageBtn" onclick="nextPage()" class="px-7 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-teal-500/20 transition flex items-center space-x-1.5">
+                    <span id="nextBtnText">下一頁 (11-20題)</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 階段三：數據化體檢報告 ==================== -->
+        <section id="reportSection" class="hidden space-y-6">
+            
+            <!-- 報告頂部標頭與學員資訊 -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 border-t-4 border-t-teal-400">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700/70 pb-5">
+                    <div>
+                        <div class="text-xs font-bold tracking-widest text-teal-400 uppercase mb-1">RELATIONSHIP DIAGNOSTIC REPORT</div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white print-text-dark">深度感情體質健檢報告</h2>
+                    </div>
+                    <div class="flex flex-wrap gap-2 text-xs">
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 print-text-dark">
+                            受測者：<strong id="repName" class="text-white print-text-dark">-</strong>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 print-text-dark">
+                            狀態：<strong id="repStatus" class="text-teal-300 print-text-dark">-</strong>
+                        </span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 print-text-dark">
+                            日期：<strong id="repDate" class="text-slate-200 print-text-dark">-</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- 總分紅黃綠燈儀表卡片 + 複合人格標籤 -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 mt-6">
+                    <!-- 軌道 A：總分與紅黃綠燈 -->
+                    <div id="healthLightCard" class="md:col-span-7 rounded-2xl p-5 border flex flex-col justify-between">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <span class="text-xs font-semibold uppercase tracking-wider opacity-80">軌道 A｜感情體質健康總指數</span>
+                                <div class="flex items-baseline space-x-2 mt-1">
+                                    <span id="totalHealthScore" class="text-4xl sm:text-5xl font-extrabold">0</span>
+                                    <span class="text-sm opacity-75">/ 130 分</span>
+                                </div>
+                            </div>
+                            <span id="healthBadge" class="px-3 py-1.5 rounded-full text-xs font-bold shadow-sm">
+                                評估中
+                            </span>
+                        </div>
+                        <p id="healthSummaryText" class="text-xs sm:text-sm leading-relaxed mt-4 opacity-95"></p>
+                    </div>
+
+                    <!-- 軌道 B：DISC 複合人格原型標籤 -->
+                    <div class="md:col-span-5 rounded-2xl p-5 bg-slate-800/80 border border-slate-700 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-semibold text-teal-400 uppercase tracking-wider">軌道 B｜潛意識人格原型</span>
+                            <div id="discComboTitle" class="text-xl sm:text-2xl font-bold text-white print-text-dark mt-1.5">
+                                -
+                            </div>
+                            <div id="discSubBadge" class="inline-block mt-1.5 px-2.5 py-0.5 rounded bg-slate-700/80 text-slate-300 text-xs">
+                                -
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-700/70 flex items-center justify-between text-xs">
+                            <span class="text-slate-400 print-text-muted">優先修復破口：</span>
+                            <span id="weakestDimBadge" class="font-bold text-rose-400">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙圖表數據視覺化區 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 圖表 1：四大維度健康雷達圖 -->
+                <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-base font-bold text-white print-text-dark">四大維度健康雷達圖</h3>
+                            <p class="text-xs text-slate-400 print-text-muted">得分百分比 vs. 健康及格基準線 (70%)</p>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded bg-teal-500/10 text-teal-300 border border-teal-500/20">軌道 A</span>
+                    </div>
+                    <div class="relative w-full h-64 sm:h-72 my-auto">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                    <!-- 四維度數據明細條 -->
+                    <div id="dimBreakdownList" class="mt-4 space-y-2 pt-3 border-t border-slate-700/60 text-xs"></div>
+                </div>
+
+                <!-- 圖表 2：DISC 潛意識能量分布圖 -->
+                <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-base font-bold text-white print-text-dark">DISC 潛意識行為能量分布</h3>
+                            <p class="text-xs text-slate-400 print-text-muted">單項滿分 30 分，數值越高代表該行為傾向越顯著</p>
+                        </div>
+                        <span class="text-xs px-2.5 py-1 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">軌道 B</span>
+                    </div>
+                    <div class="relative w-full h-64 sm:h-72 my-auto">
+                        <canvas id="discChart"></canvas>
+                    </div>
+                    <!-- DISC 佔比明細 -->
+                    <div id="discBreakdownList" class="mt-4 grid grid-cols-2 gap-2 pt-3 border-t border-slate-700/60 text-xs"></div>
+                </div>
+            </div>
+
+            <!-- 深度解析與行動處方箋 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 左側：主導人格原型深度解析 -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-slate-700/70 pb-3">
+                        <span class="w-2.5 h-6 rounded-full bg-teal-400"></span>
+                        <h3 class="text-lg font-bold text-white print-text-dark">人格原型深度診斷</h3>
+                    </div>
+                    
+                    <div>
+                        <div class="text-xs font-bold text-teal-400 uppercase tracking-wider mb-1">✨ 核心魅力來源</div>
+                        <p id="personaStrength" class="text-sm text-slate-200 print-text-dark leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30">
+                        <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">🚨 致命情感盲點（紅字警訊）</div>
+                        <p id="personaBlindspot" class="text-sm text-rose-100 print-text-dark leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-teal-500/10 border border-teal-500/30">
+                        <div class="text-xs font-bold text-teal-300 uppercase tracking-wider mb-1">💊 人格專屬微調處方箋</div>
+                        <p id="personaPrescription" class="text-sm text-teal-50 print-text-dark leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- 右側：最低分維度破口修復處方 -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-slate-700/70 pb-3">
+                        <span class="w-2.5 h-6 rounded-full bg-rose-500"></span>
+                        <h3 class="text-lg font-bold text-white print-text-dark">優先破口修復指南</h3>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+                        <div>
+                            <div class="text-xs text-slate-400">目前最低分健康維度</div>
+                            <div id="weakestDimTitle" class="text-base font-bold text-rose-400 mt-0.5">-</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs text-slate-400">維度得分率</div>
+                            <div id="weakestDimScore" class="text-lg font-extrabold text-white print-text-dark">-</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-xs font-bold text-slate-300 print-text-dark uppercase tracking-wider mb-1">🔍 潛在卡關現象</div>
+                        <p id="weakestDimSymptom" class="text-sm text-slate-300 print-text-muted leading-relaxed"></p>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-600/80">
+                        <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1.5">🎯 7 天落地行動任務</div>
+                        <p id="weakestDimAction" class="text-sm text-slate-100 print-text-dark leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 諮詢師操作工具列 -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 no-print">
+                <button onclick="resetAssessment()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-medium border border-slate-700 transition">
+                    重新測驗
+                </button>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="copyReportSummary()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                        <span>一鍵複製數據摘要</span>
+                    </button>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow-lg shadow-teal-500/20 transition flex items-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span>列印 / 匯出 PDF 報告</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 隱藏的文字複製暫存區 -->
+    <textarea id="clipboardBuffer" class="sr-only" aria-hidden="true"></textarea>
+
+    <script>
+        // ==================== 1. 完整 50 題題庫資料庫 ====================
+        const QUESTIONS = [
+            { id: 1, text: "我能清楚說出自己在感情中最不可妥協的 3 個核心價值觀，且不會因為喜歡一個人就輕易退讓。" },
+            { id: 2, text: "剛認識我的人對我的印象，與跟我交往半年後的人對我的評價，兩者落差不會太大。" },
+            { id: 3, text: "當我的情緒低落或焦慮時，我有能力先自我安撫，而不是習慣性丟給伴侶或曖昧對象承接。" },
+            { id: 4, text: "我清楚自己在親密關係中最吸引人的「高光特質」是什麼，並懂得在互動中自然展現。" },
+            { id: 5, text: "面對外在條件（如顏值、經濟條件）比我優秀的對象，我依然能保持不卑不亢的對話節奏。" },
+            { id: 6, text: "單身時，我的生活重心（工作、興趣、社交）依然運轉得很好，不會覺得「沒談戀愛人生就不完整」。" },
+            { id: 7, text: "我能區分「對方真的對我有好感」與「我只是因為對方的外在光環而自我腦補」。" },
+            { id: 8, text: "在約會或聚會場合，只要遇見有好感的對象，我通常會直接主動開話題或推進互動節奏。" },
+            { id: 9, text: "我非常擅長用幽默感、儀式感或小驚喜炒熱相處氣氛，讓對方覺得跟我在一起絕不無聊。" },
+            { id: 10, text: "當別人稱讚我「你很有魅力／很特別」時，我的第一反應往往是謙虛否認，或覺得自己還有很多缺點。" },
+            { id: 11, text: "在關係中，我習慣先冷靜觀察對方的談吐細節與言行一致性，確認安全合拍後才願意投入感情。" },
+            { id: 12, text: "只要確認喜歡對方，我會習慣透過無微不至的照顧與隨傳隨到的陪伴，讓對方在生活上離不開我。" },
+            { id: 13, text: "比起被動等待對方出招，我更習慣直接規劃約會行程與下一步計畫，掌握關係的主導權。" },
+            { id: 14, text: "在關係中遇到不滿時，我能用「描述事實＋表達感受」的方式溝通，而不是用冷戰、翻舊帳或酸言酸語。" },
+            { id: 15, text: "我懂得在日常互動中為對方的「情感帳戶」存款（如真誠肯定、專注傾聽），而不是只在吵架時瘋狂提款。" },
+            { id: 16, text: "當伴侶向我抱怨工作或生活壓力時，我能先「共情對方的情緒」，而不是急著糾正他或給出解決方案。" },
+            { id: 17, text: "對於「純友誼界線」與「異性互動分寸」，我能清楚表達自己的底線，不會為了顯得大度而委屈自己。" },
+            { id: 18, text: "我不會因為對方一點微小的態度冷淡，就立刻陷入自我懷疑或情緒失控。" },
+            { id: 19, text: "每次跟曖昧對象或伴侶相處結束後，我感覺到的是「被充電、很放鬆」，而不是「精疲力竭、充滿內耗」。" },
+            { id: 20, text: "當我需要獨處空間時，我能坦然告訴對方，不會覺得這樣做很自私或怕對方生氣。" },
+            { id: 21, text: "傳訊息給對方卻被「已讀不回」超過 6 小時，我會忍不住反覆檢討自己是不是說錯話或惹對方不開心。" },
+            { id: 22, text: "當伴侶向我傾訴煩惱時，如果我覺得是他自己粗心造成的，我會忍不住直接指出他的問題盲點與補救步驟。" },
+            { id: 23, text: "察覺對方最近態度變冷淡時，我的第一直覺是先拉開距離、冷靜評估這段關係的投入產出比。" },
+            { id: 24, text: "在關係中感到委屈時，我習慣先吞下去不說，但心裡會默默扣分，直到某天累積滿了直接斷崖式離開。" },
+            { id: 25, text: "遇到約會遲到或小摩擦時，我習慣用開玩笑、撒嬌或轉移話題的方式把氣氛補回來，不喜歡正面衝突。" },
+            { id: 26, text: "在感情中我最無法忍受對方說話拐彎抹角、逃避問題，凡事都只會說「隨便、都可以」。" },
+            { id: 27, text: "我能辨別一個人是在「真正為我付出」，還是只是在用低成本的甜言蜜語（情緒畫餅）釣著我。" },
+            { id: 28, text: "面對有明顯人格缺陷或原則性問題（如習慣性說謊、情緒暴力）的對象，我不會幻想「我可以用愛改變他」。" },
+            { id: 29, text: "我能分清楚「這個人真的很適合我」與「我只是不甘心過去已經投入這麼多時間與感情」。" },
+            { id: 30, text: "我看得出對方是逃避溝通的「課題型伴侶」，還是願意共同面對問題的「成長型伴侶」。" },
+            { id: 31, text: "在決定進入一段關係前，我會觀察對方「在壓力下或對待服務生／弱勢的態度」，而不只看他對我好不好。" },
+            { id: 32, text: "回顧過去 3 段曖昧或感情，我已經意識到自己容易被哪一種「有毒特質」吸引，並建立了防呆機制。" },
+            { id: 33, text: "面對感情挫折或曖昧卡關時，我習慣先冷靜分析對方的行為邏輯與心理動機，而不是先情緒化反應。" },
+            { id: 34, text: "在擇偶時，我很容易因為對方極高的顏值、穿搭品味或幽默魅力，而自動忽略他的其他致命缺點。" },
+            { id: 35, text: "發現對方有我無法接受的生活習慣、溝通兩次都沒改善時，我會設下最後通牒，不改就直接停損。" },
+            { id: 36, text: "回顧過去的感情，我發現自己很容易被「需要被照顧、看起來很脆弱」的對象吸引，總想透過付出來證明價值。" },
+            { id: 37, text: "當朋友對我的曖昧對象提出具體警訊時，我會客觀收集證據，並與自己的日常觀察交叉比對後再做決定。" },
+            { id: 38, text: "在擇偶條件中，我最看重的是兩人三觀、金錢觀是否契合，以及發生衝突時的客觀解決問題能力。" },
+            { id: 39, text: "比起平淡穩定的日常陪伴，我更容易被「帶點挑戰性、忽冷忽熱或戲劇化張力」的對象吸引。" },
+            { id: 40, text: "曖昧超過 2～3 個月卻遲遲沒有進展時，我有勇氣引導對話確認關係，而不是無限期內耗。" },
+            { id: 41, text: "我懂得在互動中製造適當的「推拉節奏」與「未完成感」，讓對方主動想靠近我。" },
+            { id: 42, text: "我不會因為過度害怕失去對方，就在關係還沒確認前就全盤托出自己的底牌與全部時間。" },
+            { id: 43, text: "進入穩定交往後，我依然會刻意為關係創造新的共同體驗與新鮮感，避免陷入「室友化」危機。" },
+            { id: 44, text: "當這段關係明顯已經走到死胡同、彼此都在消耗時，我有能力果斷停損並抽身。" },
+            { id: 45, text: "在感情推進的每個階段（破冰→曖昧→確認→磨合），我都知道自己下一步該做什麼。" },
+            { id: 46, text: "約會 5 次以上對方卻始終不提交往時，我會找個時機直接開口問清楚：「我們現在到底算什麼關係？」" },
+            { id: 47, text: "面對關係遲遲無法確認，我通常會選擇繼續維持現狀並對他更好，默默等待對方準備好開口的那一天。" },
+            { id: 48, text: "為了讓對方在約會結束後還一直想著我，我習慣在氣氛最高點時瀟灑道別，留下一句讓人回味的曖昧伏筆。" },
+            { id: 49, text: "如果這段感情最終確認無法走下去，我會寫下這段關係的「復盤筆記」，冷靜拆解失敗原因與學到的課題。" },
+            { id: 50, text: "熱戀期一過、新鮮感消退後，我很容易對平淡的感情感到無聊，甚至開始懷疑自己是不是沒那麼愛對方了。" }
+        ];
+
+        // ==================== 2. 雙軌計分規則與解析資料庫 ====================
+        const TRACK_A_DIMENSIONS = [
+            {
+                key: 'dim1',
+                name: '自我定位與吸引力雷達',
+                shortName: '自我定位',
+                qIds: [1, 2, 3, 4, 5, 6, 7],
+                maxScore: 35,
+                passScore: 25,
+                symptom: '容易在喜歡的人面前失去自我節奏、過度放大對方的外在光環，或把情緒安撫的責任外包給伴侶。',
+                action: '【高光與底線盤點】寫下你最不可妥協的 3 個感情原則，並在本週安排 2 次完全屬於自己的獨處充電時光，不隨時秒回訊息。'
+            },
+            {
+                key: 'dim2',
+                name: '關係互動與溝通能耗',
+                shortName: '溝通能耗',
+                qIds: [14, 15, 16, 17, 18, 19, 20],
+                maxScore: 35,
+                passScore: 25,
+                symptom: '在互動中常感到委屈或精疲力竭，容易陷入「說教糾正」或「吞忍扣分」，缺乏日常情感帳戶存款與健康邊界。',
+                action: '【IRS 情感存款與我訊息練習】每天給予伴侶或曖昧對象一次具體肯定；遇到不滿時，改用「當發生某件事時，我覺得⋯⋯」代替冷戰或指責。'
+            },
+            {
+                key: 'dim3',
+                name: '擇偶篩選與雷達精準度',
+                shortName: '擇偶篩選',
+                qIds: [27, 28, 29, 30, 31, 32],
+                maxScore: 30,
+                passScore: 21,
+                symptom: '容易被低成本的甜言蜜語或外在光環迷惑，難以分辨「課題型伴侶」，或因為沉沒成本謬誤而在不適合的關係裡反覆鬼打牆。',
+                action: '【紅綠燈行為觀察法】未來兩週暫停聽對方「說了什麼」，改用筆記記錄他「實際做了什麼」，特別觀察他面對壓力與服務生時的態度。'
+            },
+            {
+                key: 'dim4',
+                name: '關係推進與破局能力',
+                shortName: '關係推進',
+                qIds: [40, 41, 42, 43, 44, 45],
+                maxScore: 30,
+                passScore: 21,
+                symptom: '容易卡在模糊的 Situationship（曖昧死胡同）不敢確認關係，或是在關係還沒穩固前就全盤托出底牌，失去推拉張力。',
+                action: '【關係進度檢核與破局對話】若曖昧超過 8 週無進展，設計一場輕鬆的「未來方向對談」引導表態；約會結束時練習在氣氛最高點主動收尾。'
+            }
+        ];
+
+        const TRACK_B_PERSONAS = {
+            D: {
+                code: 'D',
+                title: '直球破局者',
+                subtitle: '愛情戰神型',
+                qIds: [8, 13, 22, 26, 35, 46],
+                color: '#f43f5e',
+                strength: '目標明確、果斷保護、行動力極強。在曖昧期能迅速主導節奏並推進關係，不喜歡拖泥帶水，能給伴侶強大的現實支撐感。',
+                blindspot: '【共情盲區與強勢壓迫】習慣用「解決問題」代替「傾聽情緒」，伴侶抱怨時容易直接指正盲點，讓對方覺得「跟你講話像在開檢討會」。',
+                prescription: '練習「先共情、後解決」3 分鐘法則：當伴侶傾訴煩惱時，前 3 分鐘禁止給任何建議或分析，只能複述對方的情緒（例如：「聽起來你今天真的受委屈了」）。'
+            },
+            I: {
+                code: 'I',
+                title: '氛圍製造機',
+                subtitle: '高情緒價值型',
+                qIds: [9, 25, 34, 39, 48, 50],
+                color: '#f59e0b',
+                strength: '幽默風趣、儀式感滿分、極擅長製造心動與新鮮感。跟你在一起絕不無聊，社交魅力與桃花運極佳，能快速拉近彼此距離。',
+                blindspot: '【熱度續航力不足與光環偏誤】容易被高顏值或戲劇化張力吸引而忽略致命缺點；熱戀期一過若缺乏刺激，容易感到無聊或刻意逃避沉重溝通。',
+                prescription: '建立「深層連結清單」：每週安排一次無手機、無娛樂的 30 分鐘深度對話，練習在平淡日常中挖掘對方的內在價值，建立穩定安全感。'
+            },
+            S: {
+                code: 'S',
+                title: '溫柔守護者',
+                subtitle: '高內耗奉獻型',
+                qIds: [10, 12, 21, 24, 36, 47],
+                color: '#14b8a6',
+                strength: '細心體貼、情緒穩定、極具包容力與忠誠度。懂得照顧對方的生活細節，是伴侶眼中最安心、最溫暖的避風港。',
+                blindspot: '【委屈累積與斷崖式爆發】習慣吞忍不說、過度付出，導致負面情緒暗中累積（韋伯效應），且容易卡在曖昧期不敢破局，最終委屈滿點直接離開。',
+                prescription: '執行「微拒絕與需求表達練習」：本週內至少溫和拒絕伴侶或曖昧對象一個不合理的小要求，並練習用「我希望⋯⋯」直接說出內心需求。'
+            },
+            C: {
+                code: 'C',
+                title: '理性觀察家',
+                subtitle: '高防禦軍師型',
+                qIds: [11, 23, 33, 37, 38, 49],
+                color: '#38bdf8',
+                strength: '邏輯清晰、三觀正、懂得分析利弊與避開爛桃花。不會被一時的甜言蜜語沖昏頭，能為長期關係提供高度務實與可靠的規劃。',
+                blindspot: '【過度分析導致關係降溫】在曖昧初期評估太久、防備心太重容易把人嚇跑；衝突時習慣講道理而非給溫度，容易被誤會冷漠無情。',
+                prescription: '練習「感性表達訓練」：每天對伴侶或曖昧對象說一句不帶邏輯分析、純粹表達欣賞、感謝或想念的感性話語，為關係注入溫度。'
+            }
+        };
+
+        const COMBO_LABELS = {
+            'D+I': '魅力開拓領袖', 'D+S': '外剛內柔守護戰神', 'D+C': '精準決策操盤手',
+            'I+D': '熱情行動派玩家', 'I+S': '暖心陽光治癒者', 'I+C': '靈感與邏輯兼備軍師',
+            'S+D': '溫柔堅定後盾', 'S+I': '高共情氛圍陪伴者', 'S+C': '內斂深思守護者',
+            'C+D': '冷靜全局掌控者', 'C+I': '幽默洞察分析師', 'C+S': '細膩謹慎觀察家'
+        };
+
+        // ==================== 3. 應用程式狀態管理 ====================
+        let answers = {}; // { 1: 4, 2: 3, ... }
+        let currentPage = 0; // 0 to 4 (每頁 10 題)
+        const ITEMS_PER_PAGE = 10;
+        const TOTAL_PAGES = 5;
+        let radarChartInstance = null;
+        let discChartInstance = null;
+        let lastReportSummaryText = "";
+
+        // 初始化預設日期為今日
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('testDate').value = today;
+        });
+
+        // 顯示提示訊息 (取代 alert)
+        function showToast(message, type = 'info') {
+            const toastBox = document.getElementById('toastBox');
+            const toastContent = document.getElementById('toastContent');
+            
+            toastContent.textContent = message;
+            toastContent.className = 'px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center space-x-2 border ';
+            
+            if (type === 'error') {
+                toastContent.className += 'bg-rose-950/95 border-rose-500 text-rose-200';
+            } else if (type === 'success') {
+                toastContent.className += 'bg-teal-950/95 border-teal-500 text-teal-200';
+            } else {
+                toastContent.className += 'bg-slate-800/95 border-slate-600 text-slate-100';
+            }
+
+            toastBox.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toastBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ==================== 4. 流程控制函式 ====================
+        function startAssessment() {
+            const nameInput = document.getElementById('userName').value.trim();
+            if (!nameInput) {
+                showToast('請先輸入受測學員姓名或暱稱', 'error');
+                document.getElementById('userName').focus();
+                return;
+            }
+
+            document.getElementById('introSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.remove('hidden');
+            document.getElementById('progressBarContainer').classList.remove('hidden');
+            
+            currentPage = 0;
+            renderQuestionPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuestionPage() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            const startIdx = currentPage * ITEMS_PER_PAGE;
+            const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, QUESTIONS.length);
+            const pageQuestions = QUESTIONS.slice(startIdx, endIdx);
+
+            // 更新頁碼指示器
+            document.getElementById('pageIndicator').textContent = `第 ${currentPage + 1} / ${TOTAL_PAGES} 頁`;
+            updateProgressUI();
+
+            // 更新按鈕文字
+            document.getElementById('prevPageBtn').style.visibility = currentPage === 0 ? 'hidden' : 'visible';
+            const nextBtnText = document.getElementById('nextBtnText');
+            if (currentPage === TOTAL_PAGES - 1) {
+                nextBtnText.textContent = '完成作答，生成健檢報告';
+            } else {
+                const nextStart = (currentPage + 1) * ITEMS_PER_PAGE + 1;
+                const nextEnd = nextStart + ITEMS_PER_PAGE - 1;
+                nextBtnText.textContent = `下一頁 (${nextStart}-${nextEnd}題)`;
+            }
+
+            // 渲染本頁 10 道題目 (完全隱藏維度與 DISC 標籤)
+            pageQuestions.forEach(q => {
+                const selectedVal = answers[q.id] || null;
+                const card = document.createElement('div');
+                card.id = `q-card-${q.id}`;
+                card.className = `glass-card rounded-2xl p-5 transition-all duration-200 ${selectedVal ? 'border-teal-500/40 bg-slate-800/70' : 'border-slate-700/70'}`;
+
+                let buttonsHTML = '';
+                const labels = ['極不符合', '不太符合', '普通', '頗為符合', '極度符合'];
+                for (let score = 1; score <= 5; score++) {
+                    const isSelected = selectedVal === score;
+                    const activeClass = isSelected
+                        ? 'bg-teal-500 text-slate-950 font-bold border-teal-400 shadow-lg shadow-teal-500/25'
+                        : 'bg-slate-800/90 hover:bg-slate-700 text-slate-300 border-slate-700';
+
+                    buttonsHTML += `
+                        <button type="button" onclick="selectAnswer(${q.id}, ${score})"
+                            class="scale-btn flex-1 py-2.5 sm:py-3 px-1 rounded-xl border text-center flex flex-col items-center justify-center ${activeClass}">
+                            <span class="text-base sm:text-lg font-bold leading-none">${score}</span>
+                            <span class="text-[10px] mt-1 opacity-85 hidden sm:inline">${labels[score - 1]}</span>
+                        </button>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start space-x-3 mb-4">
+                        <span class="flex-shrink-0 w-7 h-7 rounded-lg ${selectedVal ? 'bg-teal-500/20 text-teal-300' : 'bg-slate-700 text-slate-300'} text-xs font-bold flex items-center justify-center mt-0.5">
+                            ${String(q.id).padStart(2, '0')}
+                        </span>
+                        <p class="text-sm sm:text-base text-slate-100 font-medium leading-relaxed">${q.text}</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 sm:gap-3 pt-1">
+                        ${buttonsHTML}
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-400 mt-1.5 px-1 sm:hidden">
+                        <span>極不符合</span>
+                        <span>普通</span>
+                        <span>極度符合</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectAnswer(qId, score) {
+            answers[qId] = score;
+            updateProgressUI();
+
+            // 局部更新該題卡片樣式以維持流暢手感
+            const card = document.getElementById(`q-card-${qId}`);
+            if (card) {
+                card.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/40');
+                card.classList.add('border-teal-500/40', 'bg-slate-800/70');
+                const numBadge = card.querySelector('span');
+                numBadge.className = 'flex-shrink-0 w-7 h-7 rounded-lg bg-teal-500/20 text-teal-300 text-xs font-bold flex items-center justify-center mt-0.5';
+
+                const btns = card.querySelectorAll('button');
+                btns.forEach((btn, idx) => {
+                    const btnScore = idx + 1;
+                    if (btnScore === score) {
+                        btn.className = 'scale-btn flex-1 py-2.5 sm:py-3 px-1 rounded-xl border text-center flex flex-col items-center justify-center bg-teal-500 text-slate-950 font-bold border-teal-400 shadow-lg shadow-teal-500/25';
+                    } else {
+                        btn.className = 'scale-btn flex-1 py-2.5 sm:py-3 px-1 rounded-xl border text-center flex flex-col items-center justify-center bg-slate-800/90 hover:bg-slate-700 text-slate-300 border-slate-700';
+                    }
+                });
+            }
+        }
+
+        function updateProgressUI() {
+            const count = Object.keys(answers).length;
+            const pct = Math.round((count / QUESTIONS.length) * 100);
+            document.getElementById('answeredCounter').textContent = `已完成 ${count} / ${QUESTIONS.length} 題`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        function prevPage() {
+            if (currentPage > 0) {
+                currentPage--;
+                renderQuestionPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function nextPage() {
+            // 檢查本頁是否全部作答完成
+            const startIdx = currentPage * ITEMS_PER_PAGE;
+            const endIdx = Math.min(startIdx + ITEMS_PER_PAGE, QUESTIONS.length);
+            let firstUnansweredId = null;
+
+            for (let i = startIdx; i < endIdx; i++) {
+                const qId = QUESTIONS[i].id;
+                if (!answers[qId]) {
+                    if (!firstUnansweredId) firstUnansweredId = qId;
+                    const card = document.getElementById(`q-card-${qId}`);
+                    if (card) {
+                        card.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/40');
+                    }
+                }
+            }
+
+            if (firstUnansweredId) {
+                showToast(`本頁尚有未作答題目（第 ${firstUnansweredId} 題），請完成後再繼續`, 'error');
+                const targetCard = document.getElementById(`q-card-${firstUnansweredId}`);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+
+            if (currentPage < TOTAL_PAGES - 1) {
+                currentPage++;
+                renderQuestionPage();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                generateReport();
+            }
+        }
+
+        // ==================== 5. 模擬數據一鍵測試 (諮詢師專用) ====================
+        function fillDemoData() {
+            if (!document.getElementById('userName').value.trim()) {
+                document.getElementById('userName').value = '林小姐（諮詢示範）';
+                document.getElementById('userStatus').value = '曖昧卡關中';
+            }
+
+            // 模擬一組具代表性的數據：偏 S+C 溫柔守護兼理性觀察，但「關係推進(dim4)」偏低
+            const demoScores = {
+                1:4, 2:4, 3:3, 4:3, 5:4, 6:4, 7:3,
+                8:2, 9:3, 10:5, 11:4, 12:5, 13:2,
+                14:4, 15:4, 16:4, 17:3, 18:3, 19:3, 20:4,
+                21:4, 22:2, 23:4, 24:5, 25:3, 26:2,
+                27:3, 28:4, 29:3, 30:4, 31:4, 32:3,
+                33:4, 34:2, 35:2, 36:4, 37:4, 38:5, 39:2,
+                40:2, 41:2, 42:3, 43:3, 44:2, 45:2,
+                46:1, 47:5, 48:2, 49:4, 50:2
+            };
+
+            answers = { ...demoScores };
+            showToast('已載入模擬測驗數據，正在生成健檢報告...', 'success');
+            generateReport();
+        }
+
+        // ==================== 6. 雙軌計分引擎與報告渲染 ====================
+        function generateReport() {
+            // 隱藏前兩階段，顯示報告頁
+            document.getElementById('introSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('progressBarContainer').classList.add('hidden');
+            document.getElementById('reportSection').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // 填入基本資料
+            const userName = document.getElementById('userName').value.trim() || '受測學員';
+            const userStatus = document.getElementById('userStatus').value;
+            const testDate = document.getElementById('testDate').value;
+
+            document.getElementById('repName').textContent = userName;
+            document.getElementById('repStatus').textContent = userStatus;
+            document.getElementById('repDate').textContent = testDate;
+
+            // --- 計算軌道 A：四大維度健康指數 ---
+            let totalHealth = 0;
+            const dimResults = TRACK_A_DIMENSIONS.map(dim => {
+                const score = dim.qIds.reduce((sum, qId) => sum + (answers[qId] || 0), 0);
+                totalHealth += score;
+                const pct = Math.round((score / dim.maxScore) * 100);
+                return { ...dim, score, pct };
+            });
+
+            // 找出得分率最低的維度作為優先修復破口
+            const weakestDim = [...dimResults].sort((a, b) => a.pct - b.pct)[0];
+
+            // --- 計算軌道 B：DISC 潛意識行為傾向 ---
+            const discResults = Object.values(TRACK_B_PERSONAS).map(p => {
+                const score = p.qIds.reduce((sum, qId) => sum + (answers[qId] || 0), 0);
+                return { ...p, score };
+            });
+
+            // 排序找出主導與次要原型
+            const sortedDisc = [...discResults].sort((a, b) => b.score - a.score);
+            const primaryPersona = sortedDisc[0];
+            const secondaryPersona = sortedDisc[1];
+            const comboKey = `${primaryPersona.code}+${secondaryPersona.code}`;
+            const comboName = COMBO_LABELS[comboKey] || primaryPersona.title;
+
+            // --- 渲染紅黃綠燈儀表卡片 ---
+            document.getElementById('totalHealthScore').textContent = totalHealth;
+            const lightCard = document.getElementById('healthLightCard');
+            const badge = document.getElementById('healthBadge');
+            const summaryText = document.getElementById('healthSummaryText');
+
+            lightCard.className = 'md:col-span-7 rounded-2xl p-5 border flex flex-col justify-between ';
+            if (totalHealth >= 105) {
+                lightCard.className += 'bg-emerald-950/50 border-emerald-500/50 text-emerald-100';
+                badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500 text-slate-950';
+                badge.textContent = '🟢 綠燈區｜情感高階玩家';
+                summaryText.textContent = '具備極高的自我覺察與情緒穩定度，懂得經營日常情感儲蓄帳戶，也能精準過濾高風險對象。建議將重心放在高階魅力微調與長期深度共振。';
+            } else if (totalHealth >= 75) {
+                lightCard.className += 'bg-amber-950/40 border-amber-500/50 text-amber-100';
+                badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950';
+                badge.textContent = '🟡 黃燈區｜潛力成長型';
+                summaryText.textContent = '具備基本的愛人與溝通能力，但在特定維度存在明顯破口（如曖昧不敢確認、界線模糊或沉沒成本過高），容易在相似的感情模式裡鬼打牆。';
+            } else {
+                lightCard.className += 'bg-rose-950/50 border-rose-500/50 text-rose-100';
+                badge.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-rose-500 text-white';
+                badge.textContent = '🔴 紅燈區｜高內耗警報';
+                summaryText.textContent = '目前處於高度焦慮、被動或過度付出的狀態，極易吸引到逃避溝通的「課題型伴侶」，在關係中常感到委屈與精疲力竭，建議優先止血與重建界線。';
+            }
+
+            // --- 渲染人格原型標籤與優先破口 ---
+            document.getElementById('discComboTitle').textContent = `${primaryPersona.code}+${secondaryPersona.code}｜${comboName}`;
+            document.getElementById('discSubBadge').textContent = `主導：${primaryPersona.title} (${primaryPersona.score}分) ／ 輔助：${secondaryPersona.title} (${secondaryPersona.score}分)`;
+            document.getElementById('weakestDimBadge').textContent = `${weakestDim.shortName} (${weakestDim.pct}%)`;
+
+            // --- 渲染深度解析與處方箋 ---
+            document.getElementById('personaStrength').textContent = primaryPersona.strength;
+            document.getElementById('personaBlindspot').textContent = primaryPersona.blindspot;
+            document.getElementById('personaPrescription').textContent = primaryPersona.prescription;
+
+            document.getElementById('weakestDimTitle').textContent = weakestDim.name;
+            document.getElementById('weakestDimScore').textContent = `${weakestDim.score} / ${weakestDim.maxScore} 分 (${weakestDim.pct}%)`;
+            document.getElementById('weakestDimSymptom').textContent = weakestDim.symptom;
+            document.getElementById('weakestDimAction').textContent = weakestDim.action;
+
+            // --- 渲染明細列表 ---
+            const dimListEl = document.getElementById('dimBreakdownList');
+            dimListEl.innerHTML = dimResults.map(d => {
+                const isWeakest = d.key === weakestDim.key;
+                const isPass = d.score >= d.passScore;
+                return `
+                    <div class="flex items-center justify-between py-1 px-2 rounded-lg ${isWeakest ? 'bg-rose-500/15 border border-rose-500/30' : ''}">
+                        <span class="text-slate-300 print-text-dark flex items-center space-x-1.5">
+                            <span>${d.name}</span>
+                            ${isWeakest ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-rose-500 text-white font-bold">優先破口</span>' : ''}
+                        </span>
+                        <span class="font-bold ${isPass ? 'text-teal-400' : 'text-rose-400'}">
+                            ${d.score}/${d.maxScore} (${d.pct}%)
+                        </span>
+                    </div>
+                `;
+            }).join('');
+
+            const discListEl = document.getElementById('discBreakdownList');
+            discListEl.innerHTML = discResults.map(p => {
+                const isTop = p.code === primaryPersona.code;
+                return `
+                    <div class="flex items-center justify-between p-2 rounded-lg bg-slate-800/70 border ${isTop ? 'border-teal-400/60' : 'border-slate-700/60'}">
+                        <span class="font-medium text-slate-200 print-text-dark">${p.code}型・${p.title}</span>
+                        <span class="font-bold" style="color: ${p.color}">${p.score} / 30</span>
+                    </div>
+                `;
+            }).join('');
+
+            // --- 繪製 Chart.js 圖表 ---
+            renderCharts(dimResults, discResults);
+
+            // --- 準備一鍵複製摘要文字 ---
+            lastReportSummaryText = [
+                `【深度感情體質健檢報告】`,
+                `受測學員：${userName}｜狀態：${userStatus}｜日期：${testDate}`,
+                `----------------------------------------`,
+                `■ 軌道 A｜健康總指數：${totalHealth} / 130 分（${badge.textContent}）`,
+                ...dimResults.map(d => `  - ${d.name}：${d.score}/${d.maxScore} 分 (${d.pct}%)${d.key === weakestDim.key ? ' [★優先修復破口]' : ''}`),
+                `----------------------------------------`,
+                `■ 軌道 B｜潛意識人格原型：${primaryPersona.code}+${secondaryPersona.code}【${comboName}】`,
+                ...discResults.map(p => `  - ${p.code}型 (${p.title})：${p.score} / 30 分`),
+                `----------------------------------------`,
+                `■ 核心診斷與建議：`,
+                `  - 致命盲點：${primaryPersona.blindspot}`,
+                `  - 人格處方：${primaryPersona.prescription}`,
+                `  - 破口行動：${weakestDim.action}`
+            ].join('\n');
+        }
+
+        function renderCharts(dimResults, discResults) {
+            // 銷毀舊圖表避免重疊
+            if (radarChartInstance) radarChartInstance.destroy();
+            if (discChartInstance) discChartInstance.destroy();
+
+            // 1. 四大維度雷達圖
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            radarChartInstance = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: dimResults.map(d => d.shortName),
+                    datasets: [
+                        {
+                            label: '學員得分率 (%)',
+                            data: dimResults.map(d => d.pct),
+                            backgroundColor: 'rgba(20, 184, 166, 0.25)',
+                            borderColor: '#14b8a6',
+                            pointBackgroundColor: '#14b8a6',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: '#14b8a6',
+                            borderWidth: 2.5
+                        },
+                        {
+                            label: '健康及格基準 (70%)',
+                            data: [70, 70, 70, 70],
+                            backgroundColor: 'rgba(244, 63, 94, 0.05)',
+                            borderColor: 'rgba(244, 63, 94, 0.6)',
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            borderWidth: 1.5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20,
+                                color: '#94a3b8',
+                                backdropColor: 'transparent',
+                                font: { size: 10 }
+                            },
+                            grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                            angleLines: { color: 'rgba(148, 163, 184, 0.2)' },
+                            pointLabels: {
+                                color: '#e2e8f0',
+                                font: { size: 12, weight: 'bold', family: 'Noto Sans TC' }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#cbd5e1', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // 2. DISC 潛意識能量橫向長條圖
+            const discCtx = document.getElementById('discChart').getContext('2d');
+            discChartInstance = new Chart(discCtx, {
+                type: 'bar',
+                data: {
+                    labels: discResults.map(p => `${p.code}型・${p.title}`),
+                    datasets: [{
+                        label: '行為傾向分數 (滿分30)',
+                        data: discResults.map(p => p.score),
+                        backgroundColor: [
+                            'rgba(244, 63, 94, 0.8)',  // D
+                            'rgba(245, 158, 11, 0.8)', // I
+                            'rgba(20, 184, 166, 0.8)', // S
+                            'rgba(56, 189, 248, 0.8)'  // C
+                        ],
+                        borderColor: ['#f43f5e', '#f59e0b', '#14b8a6', '#38bdf8'],
+                        borderWidth: 1.5,
+                        borderRadius: 8,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            min: 0,
+                            max: 30,
+                            grid: { color: 'rgba(148, 163, 184, 0.15)' },
+                            ticks: { color: '#94a3b8', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#e2e8f0',
+                                font: { size: 12, weight: 'bold', family: 'Noto Sans TC' }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // ==================== 7. 複製摘要與重置功能 ====================
+        function copyReportSummary() {
+            const buffer = document.getElementById('clipboardBuffer');
+            buffer.value = lastReportSummaryText;
+            buffer.select();
+            buffer.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('已複製完整健檢數據摘要！可直接貼上至學員檔案或 LINE', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取畫面文字', 'error');
+            }
+        }
+
+        function resetAssessment() {
+            answers = {};
+            currentPage = 0;
+            document.getElementById('reportSection').classList.add('hidden');
+            document.getElementById('quizSection').classList.add('hidden');
+            document.getElementById('progressBarContainer').classList.add('hidden');
+            document.getElementById('introSection').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
